@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Sari-sari Store | Tindahan</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Tindahan home">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span><strong>tindahan</strong><small>SARI-SARI STORE</small></span>
+      </a>
+
+      <p class="nav-label">MENU</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-view="overview"><span aria-hidden="true">▦</span> Overview</button>
+        <button class="nav-link" type="button" data-view="inventory"><span aria-hidden="true">▤</span> Inventory</button>
+        <button class="nav-link" type="button" data-view="sales"><span aria-hidden="true">₱</span> Sales</button>
+        <button class="nav-link" type="button" data-view="departments"><span aria-hidden="true">▧</span> Departments</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">✦</span>
+        <strong>Little store,<br>big heart.</strong>
+        <p>Keep your shelves happy and your suki coming back.</p>
+      </div>
+      <div class="sidebar-footer"><span class="status-dot" id="database-status-dot"></span><span id="database-status">Connecting to SQLite...</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">T</span><strong>tindahan</strong></div>
+        <div class="breadcrumbs">My store <span>/</span> <strong id="current-page">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="today-date" id="today-date"></span>
+          <span class="avatar" aria-label="Store owner">S</span>
+        </div>
+      </header>
+
+      <section class="view active" id="overview-view" aria-labelledby="welcome-heading">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">YOUR STORE AT A GLANCE</p>
+            <h1 id="welcome-heading">Magandang araw! <span aria-hidden="true">☀</span></h1>
+            <p class="subheading">Here’s how your tindahan is doing today.</p>
+          </div>
+          <button class="button button-primary" type="button" data-open-product><span aria-hidden="true">＋</span> Add a product</button>
+        </div>
+
+        <div class="stats-grid" aria-label="Store summary">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon mint" aria-hidden="true">▤</span><span class="stat-caption">IN YOUR STORE</span></div>
+            <strong class="stat-value" id="stat-products">0</strong>
+            <span class="stat-foot">products across <b id="stat-departments">0</b> departments</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon peach" aria-hidden="true">▣</span><span class="stat-caption">TOTAL STOCK</span></div>
+            <strong class="stat-value" id="stat-units">0</strong>
+            <span class="stat-foot">individual items on hand</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon yellow" aria-hidden="true">₱</span><span class="stat-caption">STOCK VALUE</span></div>
+            <strong class="stat-value" id="stat-value">₱0.00</strong>
+            <span class="stat-foot">based on your selling prices</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon lilac" aria-hidden="true">♡</span><span class="stat-caption">NEEDS A TOP-UP</span></div>
+            <strong class="stat-value" id="stat-low">0</strong>
+            <span class="stat-foot">products at or below minimum stock</span>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel department-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">BROWSE BY</p><h2>Departments</h2></div>
+              <button class="text-button" type="button" data-view="departments">Manage <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="department-list" id="overview-departments"></div>
+          </section>
+          <section class="panel low-stock-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">DON’T RUN OUT</p><h2>Running low</h2></div>
+              <button class="text-button" type="button" data-view="inventory" data-filter-low>View all <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="low-stock-list"></div>
+          </section>
+        </div>
+
+        <section class="panel recent-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">THE SHELVES</p><h2>Recently added</h2></div>
+            <button class="text-button" type="button" data-view="inventory">See inventory <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>IN STOCK</th><th>STATUS</th></tr></thead>
+              <tbody id="recent-products"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="inventory-view" aria-labelledby="inventory-heading" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">EVERYTHING ON YOUR SHELVES</p><h1 id="inventory-heading">Inventory</h1><p class="subheading">Keep track of your products and stock levels.</p></div>
+          <button class="button button-primary" type="button" data-open-product><span aria-hidden="true">＋</span> Add a product</button>
+        </div>
+        <section class="panel inventory-panel">
+          <div class="inventory-toolbar">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="product-search" type="search" placeholder="Search products..." aria-label="Search products"></label>
+            <label class="select-label"><span class="sr-only">Filter by department</span><select id="department-filter"><option value="">All departments</option></select></label>
+            <button class="filter-chip" type="button" id="low-stock-filter" aria-pressed="false">⚑ &nbsp;Low stock</button>
+          </div>
+          <div class="table-wrap">
+            <table class="inventory-table">
+              <thead><tr><th>PRODUCT</th><th>DEPARTMENT</th><th>PRICE</th><th>STOCK LEVEL</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="inventory-products"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="inventory-empty" hidden><span aria-hidden="true">▤</span><h3>No products found</h3><p>Try another search or add your first product.</p><button class="button button-primary" type="button" data-open-product>Add a product</button></div>
+          <div class="table-footer"><span id="inventory-count">Showing 0 products</span><span>Changes save automatically</span></div>
+        </section>
+      </section>
+
+      <section class="view" id="sales-view" aria-labelledby="sales-heading" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">RING UP A CUSTOMER</p><h1 id="sales-heading">New sale</h1><p class="subheading">Add products to the cart, collect payment, and print a receipt.</p></div>
+        </div>
+        <div class="sales-layout">
+          <section class="panel sale-entry-panel">
+            <div class="panel-heading"><div><p class="eyebrow">BUILD THE ORDER</p><h2>Customer & products</h2></div></div>
+            <label class="sale-field" for="customer-name">Customer name <span class="optional">(optional)</span></label>
+            <input class="sale-input" id="customer-name" type="text" maxlength="60" placeholder="Walk-in customer">
+            <form id="sale-product-form" class="sale-product-form">
+              <label class="sale-field" for="sale-product">Find a product</label>
+              <select class="sale-input" id="sale-product" required></select>
+              <div class="sale-add-row">
+                <label class="sale-field" for="sale-quantity">Quantity</label>
+                <input class="sale-input quantity-input" id="sale-quantity" type="number" min="1" step="1" value="1" required>
+                <button class="button button-primary" type="submit">＋ Add to sale</button>
+              </div>
+            </form>
+            <div class="sale-hint" id="sale-hint">Only in-stock products can be added.</div>
+          </section>
+
+          <section class="panel cart-panel">
+            <div class="panel-heading"><div><p class="eyebrow">CURRENT ORDER</p><h2>Sale items <span class="cart-count" id="cart-count">0</span></h2></div><button class="text-button" type="button" id="clear-cart">Clear sale</button></div>
+            <div id="cart-empty" class="cart-empty"><span aria-hidden="true">🧺</span><p>Your sale is empty.</p><small>Add products to start a customer order.</small></div>
+            <div class="table-wrap">
+              <table class="cart-table" id="cart-table" hidden>
+                <thead><tr><th>PRODUCT</th><th>QTY</th><th>TOTAL</th><th><span class="sr-only">Remove</span></th></tr></thead>
+                <tbody id="cart-items"></tbody>
+              </table>
+            </div>
+            <div class="sale-total-row"><span>Total due</span><strong id="sale-total">₱0.00</strong></div>
+            <label class="sale-field" for="amount-paid">Cash received (₱)</label>
+            <input class="sale-input" id="amount-paid" type="number" min="0" step="0.01" placeholder="0.00">
+            <div class="change-row"><span id="sale-balance-label">Change</span><strong id="sale-change">₱0.00</strong></div>
+            <button class="button button-primary checkout-button" id="complete-sale" type="button" disabled>Complete sale</button>
+          </section>
+        </div>
+        <section class="panel latest-receipt-panel" id="latest-receipt-panel" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">SALE COMPLETE</p><h2>Receipt ready</h2></div><button class="button button-quiet" type="button" id="print-receipt">⎙ &nbsp; Print receipt</button></div>
+          <div class="receipt-paper" id="receipt-content"></div>
+        </section>
+      </section>
+
+      <section class="view" id="departments-view" aria-labelledby="departments-heading" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">KEEP THINGS ORGANIZED</p><h1 id="departments-heading">Departments</h1><p class="subheading">Group your products so everything is easy to find.</p></div>
+        </div>
+        <div class="department-page-grid">
+          <section class="panel department-manage-panel">
+            <div class="panel-heading"><div><p class="eyebrow">YOUR STORE SECTIONS</p><h2>All departments</h2></div></div>
+            <div class="managed-departments" id="managed-departments"></div>
+          </section>
+          <section class="panel add-department-panel">
+            <div class="panel-heading"><div><p class="eyebrow">GROW YOUR STORE</p><h2>Add a department</h2></div></div>
+            <form id="department-form" class="department-form">
+              <label for="department-name">Department name</label>
+              <input id="department-name" name="name" type="text" maxlength="32" placeholder="e.g. Canned goods" required>
+              <button class="button button-primary" type="submit">＋ Add department</button>
+            </form>
+            <p class="form-hint">Examples: Snacks, Drinks, Pantry, Personal care.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="product-dialog" class="product-dialog" aria-labelledby="product-dialog-title">
+    <form id="product-form">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">ON THE SHELVES</p><h2 id="product-dialog-title">Add a product</h2></div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
+      </div>
+      <input type="hidden" name="id">
+      <label for="product-name">Product name</label>
+      <input id="product-name" name="name" type="text" maxlength="60" placeholder="e.g. Lucky Me! Pancit Canton" required>
+      <div class="form-row">
+        <div><label for="product-department">Department</label><select id="product-department" name="department" required></select></div>
+        <div><label for="product-sku">SKU <span class="optional">(optional)</span></label><input id="product-sku" name="sku" type="text" maxlength="24" placeholder="e.g. SNK-001"></div>
+      </div>
+      <div class="form-row">
+        <div><label for="product-price">Selling price (₱)</label><input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="0.00" required></div>
+        <div><label for="product-stock">Current stock</label><input id="product-stock" name="stock" type="number" min="0" step="1" placeholder="0" required></div>
+      </div>
+      <label for="product-min-stock">Low-stock alert at</label>
+      <input id="product-min-stock" name="minStock" type="number" min="0" step="1" value="5" required>
+      <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save product</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="database-gate" id="database-gate" role="dialog" aria-modal="true" aria-labelledby="database-gate-title">
+    <section class="database-gate-card">
+      <span class="database-gate-icon" aria-hidden="true">▧</span>
+      <h2 id="database-gate-title">Connecting to your store database</h2>
+      <p id="database-gate-message">Please wait while Tindahan connects to SQLite.</p>
+      <p class="database-gate-help">If this takes too long, start <code>start_server.bat</code> and open <code>http://127.0.0.1:8000</code>.</p>
+    </section>
+  </div>
+</body>
+</html>
